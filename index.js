@@ -67,7 +67,8 @@ canvas.height = 576
 
 const gravity = 1.5
 
-// Class that represents the player in the game
+// Uses object-oriented programming to manage the player's
+// properties, movement, physics and sprite animations
 class Player {
 
     // Sets the player's initial properties when created
@@ -192,7 +193,8 @@ if (this.isDefeated) {
 
 } // Closes the Player class
 
-// Class that represents a platform in the game
+// Uses object-oriented programming to create reusable
+// platform objects with positions, dimensions and images
 class Platform {
 
      // Sets the platform's initial properties
@@ -225,7 +227,8 @@ class Platform {
     }
 }
 
-// Class that represents an enemy in the game
+// Uses object-oriented programming to create reusable
+// enemy objects with movement, animations and defeat behaviour
 class Enemy {
 
     constructor({ platform, type }) {
@@ -369,7 +372,8 @@ draw() {
     }
 }
 
-// Class that represents a platform in the game
+// Uses object-oriented programming to manage
+// decorative objects such as backgrounds and hills
 class GenericObject {
 
      // Sets the platform's initial properties
