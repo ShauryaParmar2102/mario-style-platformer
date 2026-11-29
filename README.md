@@ -104,7 +104,6 @@ javascript-platformer/
 
 ## 🔮 Future Improvements
 
-- 🪙 Collectible coins
 - ❤️ Player health and lives
 - 🔊 Sound effects and background music
 - ⚡ Power-ups
