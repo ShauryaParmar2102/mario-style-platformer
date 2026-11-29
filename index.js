@@ -29,6 +29,39 @@ hills.src = './hills.png'
 const background = new Image()
 background.src = './background.png'
 
+// Loads the coin collection sound effect
+const coinSound = new Audio('./sounds/coin.wav')
+
+// Loads the player's jumping sound effect
+const jumpSound = new Audio('./sounds/jump.wav')
+
+// Loads the enemy stomp sound effect
+const stompSound = new Audio('./sounds/stomp.wav')
+
+// Loads the player's defeat sound effect
+const defeatSound = new Audio('./sounds/defeat.wav')
+
+// Loads the death pit sound effect
+const fallSound = new Audio('./sounds/fall.wav')
+
+// Loads the level completion sound effect
+const victorySound = new Audio('./sounds/victory.wav')
+
+// Plays the specified sound effect
+function playSound(sound) {
+
+    // Resets the sound to the beginning
+    sound.currentTime = 0
+
+    // Sets the sound volume to 50 percent
+    sound.volume = 0.5
+
+    // Plays the sound and handles playback errors
+    sound.play().catch(error => {
+        console.log('Audio playback failed:', error)
+    })
+}
+
 // Loads the small platform image
 const platformSmallTall = new Image()
 platformSmallTall.src = './platformSmallTall.png'
@@ -1003,7 +1036,7 @@ coins.forEach(coin => {
     const verticalCollision =
         player.position.y + player.height > coin.position.y &&
         player.position.y < coin.position.y + coin.height
-
+        
     // Checks whether the player has touched the coin
     if (horizontalCollision && verticalCollision) {
 
@@ -1012,6 +1045,9 @@ coins.forEach(coin => {
 
         // Increases the player's score by 50 points
         score += 50
+
+        // Plays the coin collection sound effect
+        playSound(coinSound)
     }
 })
 
