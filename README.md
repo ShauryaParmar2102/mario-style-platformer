@@ -1,4 +1,4 @@
-# 🎮 JavaScript Platformer
+(# 🎮 JavaScript Platformer
 
 A 2D side-scrolling platformer developed using JavaScript, HTML5 Canvas and CSS. The game features animated characters, enemies, dynamic platform generation, collision detection and a scoring system.
 
@@ -117,8 +117,5 @@ javascript-platformer/
 
 ## 👨‍💻 Author
 
-Developed by Shaurya Parmar.
+Made by Shaurya Parmar.
 
----
-
-⭐ If you enjoy this project, consider starring the repository!
