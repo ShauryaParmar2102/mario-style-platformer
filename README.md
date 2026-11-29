@@ -82,7 +82,7 @@ javascript-platformer/
 5. Select **Open with Live Server**.
 6. Enjoy the game!
 
-## 📚 Skills Learned
+## 📚 Skills Practised/Learned
 
 - Object-oriented programming
 - JavaScript classes and constructors
