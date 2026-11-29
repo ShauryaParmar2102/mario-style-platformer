@@ -1,3 +1,25 @@
+// Loads the Goomba walking sprites
+const goombaWalk1 = new Image()
+goombaWalk1.src = './enemies/goombaWalk1.png'
+
+const goombaWalk2 = new Image()
+goombaWalk2.src = './enemies/goombaWalk2.png'
+
+// Loads the squashed Goomba sprite
+const goombaSquashed = new Image()
+goombaSquashed.src = './enemies/goombaSquashed.png'
+
+// Loads the Koopa walking sprites
+const koopaWalk1 = new Image()
+koopaWalk1.src = './enemies/koopaWalk1.png'
+
+const koopaWalk2 = new Image()
+koopaWalk2.src = './enemies/koopaWalk2.png'
+
+// Loads the Koopa shell sprite
+const koopaShell = new Image()
+koopaShell.src = './enemies/koopaShell.png'
+
 const platform = new Image()
 platform.src = './platform.png'
 
@@ -26,6 +48,16 @@ spriteStandRight.src = './spriteStandRight.png'
 // Loads the left-facing standing sprite
 const spriteStandLeft = new Image()
 spriteStandLeft.src = './spriteStandLeft.png'
+
+// Stores the player's defeat animation sprites
+const loseSprites = []
+
+// Loads all eight defeat animation frames
+for (let i = 1; i <= 8; i++) {
+    const image = new Image()
+    image.src = `./lose_sprites/spriteLose${i}.png`
+    loseSprites.push(image)
+}
 
 const canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d')
@@ -76,6 +108,15 @@ class Player {
         // Sets the player's current sprite to standing and facing right
         this.currentSprite = this.sprites.stand.right
         this.currentCropWidth = 177
+
+        // Tracks whether the player is performing the defeat animation
+        this.isDefeated = false
+
+        // Tracks the current defeat animation frame
+        this.loseFrame = 0
+
+        // Controls the speed of the defeat animation
+        this.loseFrameCounter = 0
     }
 
 // Draws the player's current animation frame onto the canvas
@@ -93,8 +134,40 @@ draw() {
     )
 }
 
+// Plays the player's loose animation
+playLoseAnimation() {
+
+    // Advances the animation counter
+    this.loseFrameCounter++
+
+    // Changes the sprite every 10 animation frames
+    if (this.loseFrameCounter >= 10) {
+        this.loseFrameCounter = 0
+
+        // Advances to the next sprite until the final frame
+        if (this.loseFrame < loseSprites.length - 1) {
+            this.loseFrame++
+        }
+    }
+
+    // Draws the current defeat sprite
+    c.drawImage(
+        loseSprites[this.loseFrame],
+        this.position.x - 40,
+        this.position.y - 30,
+        180,
+        180
+    )
+}
+
 // Updates the player every animation frame
 update() {
+
+    // Plays the defeat animation instead of normal movement
+if (this.isDefeated) {
+    this.playLoseAnimation()
+    return
+}
 
     // Advances to the next frame in the sprite animation
     this.frames++
@@ -149,6 +222,150 @@ class Platform {
             this.width,
             this.height
         )
+    }
+}
+
+// Class that represents an enemy in the game
+class Enemy {
+
+    constructor({ platform, type }) {
+
+        // Stores the platform that the enemy walks on
+        this.platform = platform
+
+        // Determines whether the enemy is a Goomba or Koopa
+        this.type = type
+
+        // Sets the enemy's displayed width
+        this.width = 90
+
+        // Sets different heights for Goombas and Koopas
+        this.height = type === 'goomba' ? 80 : 120
+
+        // Sets the enemy's starting position
+        this.position = {
+            x: platform.position.x + 100,
+            y: platform.position.y - this.height
+        }
+
+        // Sets the enemy's movement speed
+        this.speed = 2
+
+        // Determines the enemy's walking direction
+        this.direction = -1
+
+        // Tracks the current animation frame
+        this.frames = 0
+
+        // Tracks whether the enemy has been defeated
+        this.defeated = false
+
+        // Tracks how long a defeated enemy remains visible
+        this.defeatTimer = 0
+
+        // Stores the enemy's walking sprites
+        this.sprites = type === 'goomba'
+            ? [goombaWalk1, goombaWalk2]
+            : [koopaWalk1, koopaWalk2]
+
+        // Sets the initial enemy sprite
+        this.currentSprite = this.sprites[0]
+    }
+
+// Draws the enemy facing its current movement direction
+draw() {
+
+    // Saves the current canvas settings
+    c.save()
+
+    // Moves the drawing origin to the enemy's position
+    c.translate(
+        this.position.x + this.width / 2,
+        this.position.y
+    )
+
+    // Flips the sprite horizontally when moving left
+    if (this.direction === -1) {
+        c.scale(-1, 1)
+    }
+
+    // Draws the enemy in the correct direction
+    c.drawImage(
+        this.currentSprite,
+        -this.width / 2,
+        0,
+        this.width,
+        this.height
+    )
+
+    // Restores the original canvas settings
+    c.restore()
+}
+
+    // Updates the enemy's movement and animation
+    update() {
+
+        // Stops defeated enemies from moving
+        if (this.defeated) {
+            this.defeatTimer++
+            this.draw()
+            return
+        }
+
+        // Moves the enemy horizontally
+        this.position.x += this.speed * this.direction
+
+        // Checks whether the enemy reached the left edge
+        if (this.position.x <= this.platform.position.x) {
+            this.position.x = this.platform.position.x
+            this.direction = 1
+        }
+
+        // Checks whether the enemy reached the right edge
+        if (
+            this.position.x + this.width >=
+            this.platform.position.x + this.platform.width
+        ) {
+            this.position.x =
+                this.platform.position.x +
+                this.platform.width - this.width
+
+            this.direction = -1
+        }
+
+        // Advances the enemy's animation counter
+        this.frames++
+
+        // Alternates between the two walking sprites
+        this.currentSprite =
+            this.sprites[Math.floor(this.frames / 10) % 2]
+
+        // Draws the updated enemy
+        this.draw()
+    }
+
+    // Defeats the enemy when the player jumps on it
+    stomp() {
+
+        // Marks the enemy as defeated
+        this.defeated = true
+
+        if (this.type === 'goomba') {
+
+            // Switches to the squashed Goomba sprite
+            this.currentSprite = goombaSquashed
+            this.height = 20
+
+        } else {
+
+            // Switches the Koopa into its shell
+            this.currentSprite = koopaShell
+            this.height = 45
+        }
+
+        // Keeps the defeated enemy on top of its platform
+        this.position.y =
+            this.platform.position.y - this.height
     }
 }
 
@@ -287,6 +504,27 @@ genericObjects = [
     })
 ]
 
+// Creates the enemies at the beginning of the level
+enemies = [
+    new Enemy({
+        platform: platforms[1],
+        type: 'goomba'
+    }),
+
+    new Enemy({
+        platform: platforms[2],
+        type: 'koopa'
+    }),
+
+    new Enemy({
+        platform: platforms[3],
+        type: 'goomba'
+    })
+]
+
+// Resets the player's score when restarting
+score = 0
+
     // Resets the scrolling distance when restarting
     scrollOffSet = 0
 }
@@ -310,6 +548,12 @@ let gameWon = false
 // Tracks when the player has died
 let gameOver = false
 
+// Stores all enemies currently in the game
+let enemies = []
+
+// Tracks the player's current score
+let score = 0
+
 // Creates the game's animation loop
 function animate() {
     requestAnimationFrame(animate)
@@ -319,6 +563,41 @@ function animate() {
 
 // Draws the background across the entire canvas
 c.drawImage(background, 0, 0, canvas.width, canvas.height)
+
+// Displays the defeat animation without updating the game world
+if (player.isDefeated) {
+
+    // Draws the decorative objects
+    genericObjects.forEach(object => {
+        if (object.image !== background) object.draw()
+    })
+
+    // Draws the platforms
+    platforms.forEach(platform => platform.draw())
+
+    // Draws the enemies without moving them
+    enemies.forEach(enemy => enemy.draw())
+
+    // Plays the player's defeat animation
+    player.playLoseAnimation()
+
+    // Displays the game over message after the final sprite
+    if (player.loseFrame === loseSprites.length - 1) {
+        c.fillStyle = 'red'
+        c.font = 'bold 50px Arial'
+        c.textAlign = 'center'
+        c.fillText('You lose!', canvas.width / 2, canvas.height / 2)
+    }
+
+    // Displays the player's final score
+    c.fillStyle = 'white'
+    c.font = 'bold 28px Arial'
+    c.textAlign = 'left'
+    c.fillText('Score: ' + score, 20, 40)
+
+    // Prevents normal gameplay from continuing
+    return
+}
 
 // Draws the hills separately for parallax scrolling
 genericObjects.forEach(genericObject => {
@@ -353,7 +632,14 @@ if (keys.right.pressed) {
     player.width = player.sprites.stand.width
 }
 
-        // Updates the player's position and appearance
+    // Stores the player's bottom position before moving
+    const previousPlayerBottom =
+        player.position.y + player.height
+
+    // Stores whether the player was falling before moving
+    const playerWasFalling = player.velocity.y > 0
+
+    // Updates the player's position and appearance
     player.update()
 
 
@@ -386,6 +672,11 @@ if (keys.right.pressed && player.position.x < 400) {
             platform.position.x -= player.speed
         })
 
+        // Moves enemies left when the world scrolls forward
+        enemies.forEach(enemy => {
+            enemy.position.x -= player.speed
+        })
+
         // Moves the background and hills slower than the platforms
         // Creates a parallax scrolling effect
         genericObjects.forEach(genericObject => {
@@ -402,6 +693,11 @@ if (keys.right.pressed && player.position.x < 400) {
         platforms.forEach(platform => {
             platform.position.x += player.speed
         })
+
+        // Moves enemies right when the world scrolls backwards
+enemies.forEach(enemy => {
+    enemy.position.x += player.speed
+})
 
         // Moves the background and hills right at a slower speed
         genericObjects.forEach(genericObject => {
@@ -423,14 +719,28 @@ if (lastPlatform.position.x + lastPlatform.width < canvas.width) {
     // Calculates the next ground platform's position
     const nextX = lastPlatform.position.x + lastPlatform.width + 100
 
-    // Generates a new ground platform
-    platforms.push(
-        new Platform({
-            x: nextX,
-            y: 470,
-            image: platform
-        })
-    )
+// Creates a new ground platform
+const newPlatform = new Platform({
+    x: nextX,
+    y: 470,
+    image: platform
+})
+
+// Adds the new platform to the platforms array
+platforms.push(newPlatform)
+
+// Randomly selects an enemy type
+const enemyType = Math.random() < 0.5
+    ? 'goomba'
+    : 'koopa'
+
+// Generates an enemy on the new platform
+enemies.push(
+    new Enemy({
+        platform: newPlatform,
+        type: enemyType
+    })
+)
 
     // Generates a smaller elevated platform
     platforms.push(
@@ -454,6 +764,79 @@ if (lastPlatform.position.x + lastPlatform.width < canvas.width) {
         })
     )
 }
+
+// Updates all enemies and checks for player collisions
+enemies.forEach(enemy => {
+
+    // Updates the enemy's movement and animation
+    enemy.update()
+
+    // Ignores collisions with defeated enemies
+    if (enemy.defeated || gameOver || gameWon) return
+
+    // Checks whether the player overlaps the enemy horizontally
+    const horizontalCollision =
+        player.position.x + player.width > enemy.position.x &&
+        player.position.x < enemy.position.x + enemy.width
+
+    // Checks whether the player overlaps the enemy vertically
+    const verticalCollision =
+        player.position.y + player.height > enemy.position.y &&
+        player.position.y < enemy.position.y + enemy.height
+
+    // Checks whether the player landed on top of the enemy
+    const stompCollision =
+        horizontalCollision &&
+        playerWasFalling &&
+        previousPlayerBottom <= enemy.position.y &&
+        player.position.y + player.height >= enemy.position.y
+
+    if (stompCollision) {
+
+        // Defeats the enemy
+        enemy.stomp()
+
+        // Awards points depending on the enemy type
+        score += enemy.type === 'goomba' ? 100 : 200
+
+        // Makes the player bounce after stomping the enemy
+        player.velocity.y = -12
+
+    } else if (horizontalCollision && verticalCollision) {
+
+    // Triggers the game over state
+    gameOver = true
+
+    // Activates the player's defeat animation
+    player.isDefeated = true
+
+    // Resets the defeat animation
+    player.loseFrame = 0
+    player.loseFrameCounter = 0
+
+    // Stops the player's movement
+    player.velocity.x = 0
+    player.velocity.y = 0
+
+    // Clears the movement key states
+    keys.left.pressed = false
+    keys.right.pressed = false
+
+    // Restarts the game after the animation finishes
+    setTimeout(() => {
+        init()
+        gameOver = false
+    }, 2500)
+}})
+
+// Removes squashed Goombas after approximately half a second
+enemies = enemies.filter(enemy => {
+    return !(
+        enemy.type === 'goomba' &&
+        enemy.defeated &&
+        enemy.defeatTimer > 30
+    )
+})
 
 
 // Checks for collisions with every platform
@@ -543,15 +926,25 @@ if (player.position.y > canvas.height && !gameOver && !gameWon) {
     }, 2000)
 }
 
-// Displays the game over message on the canvas
-if (gameOver) {
+// Displays the standard game-over message when falling into a pit
+if (gameOver && !player.isDefeated) {
     c.fillStyle = 'red'
     c.font = 'bold 50px Arial'
     c.textAlign = 'center'
     c.fillText('You lose!', canvas.width / 2, canvas.height / 2)
 }
 
+// Sets the appearance of the score counter
+c.fillStyle = 'white'
+c.font = 'bold 28px Arial'
+c.textAlign = 'left'
+
+// Displays the player's current score
+c.fillText('Score: ' + score, 20, 40)
+
 } // Closes the animate function
+
+
 
 
 // Waits for all game assets to finish loading
@@ -563,7 +956,18 @@ Promise.all([
     spriteRunRight.decode(),
     spriteRunLeft.decode(),
     spriteStandRight.decode(),
-    spriteStandLeft.decode()
+    spriteStandLeft.decode(),
+
+    // Waits for the enemy sprites to finish loading
+    goombaWalk1.decode(),
+    goombaWalk2.decode(),
+    goombaSquashed.decode(),
+    koopaWalk1.decode(),
+    koopaWalk2.decode(),
+    koopaShell.decode(),
+
+    // Waits for all eight defeat sprites to finish loading
+    ...loseSprites.map(image => image.decode())
 ]).then(() => {
 
     // Creates the level and player
@@ -575,30 +979,31 @@ Promise.all([
 
 window.addEventListener('keydown', ({ code }) => {
 
-    //console.log(keyCode)
+    // Prevents all keyboard input during the defeat animation
+    if (gameOver || gameWon) return
 
-switch (code) {
-    case 'KeyA':
-    console.log('left')
-    keys.left.pressed = true
+    switch (code) {
+        case 'KeyA':
+            console.log('left')
+            keys.left.pressed = true
 
-    // Only switches sprites when starting to run left
-    if (player.currentSprite !== player.sprites.run.left) {
+            // Only switches sprites when starting to run left
+            if (player.currentSprite !== player.sprites.run.left) {
 
-        // Resets the animation to the first frame
-        player.frames = 0
+                // Resets the animation to the first frame
+                player.frames = 0
 
-        // Switches to the left-facing running sprite
-        player.currentSprite = player.sprites.run.left
+                // Switches to the left-facing running sprite
+                player.currentSprite = player.sprites.run.left
 
-        // Sets the running sprite's crop width
-        player.currentCropWidth = player.sprites.run.cropWidth
+                // Sets the running sprite's crop width
+                player.currentCropWidth = player.sprites.run.cropWidth
 
-        // Sets the player's displayed running width
-        player.width = player.sprites.run.width
-    }
+                // Sets the player's displayed running width
+                player.width = player.sprites.run.width
+            }
 
-    break
+            break
 
     case 'KeyS':
         console.log('down')
