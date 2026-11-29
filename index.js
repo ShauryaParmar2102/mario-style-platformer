@@ -590,7 +590,7 @@ if (player.isDefeated) {
         c.fillStyle = 'red'
         c.font = 'bold 50px Arial'
         c.textAlign = 'center'
-        c.fillText('You lose!', canvas.width / 2, canvas.height / 2)
+        c.fillText('Game Over!', canvas.width / 2, canvas.height / 2)
     }
 
     // Displays the player's final score
@@ -935,7 +935,7 @@ if (gameOver && !player.isDefeated) {
     c.fillStyle = 'red'
     c.font = 'bold 50px Arial'
     c.textAlign = 'center'
-    c.fillText('You lose!', canvas.width / 2, canvas.height / 2)
+    c.fillText('Game Over!', canvas.width / 2, canvas.height / 2)
 }
 
 // Sets the appearance of the score counter
