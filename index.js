@@ -1154,17 +1154,17 @@ window.addEventListener('keydown', ({ code }) => {
             break
 
     case 'KeyS':
-        console.log('down')
-        break
+        console.log('down') // Displays "down" in the browser console
+        break // Exits the current switch case
 
     case 'KeyD':
         console.log('right')
-        keys.right.pressed = true
-        player.currentSprite = player.sprites.run.right
-        player.currentCropWidth = player.sprites.run.cropWidth
-        player.width = player.sprites.run.width
+        keys.right.pressed = true // Marks the right movement key as pressed
+        player.currentSprite = player.sprites.run.right // Switches the player to the right-facing running sprite
+        player.currentCropWidth = player.sprites.run.cropWidth  // Sets the crop width for each running animation frame
+        player.width = player.sprites.run.width // Sets the player's displayed width to the running sprite width
 
-        break
+        break // Exits the current switch case
 
     case 'KeyW':
     console.log('up')
