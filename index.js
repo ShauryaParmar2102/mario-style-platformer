@@ -949,8 +949,6 @@ c.fillText('Score: ' + score, 20, 40)
 } // Closes the animate function
 
 
-
-
 // Waits for all game assets to finish loading
 Promise.all([
     platform.decode(),
