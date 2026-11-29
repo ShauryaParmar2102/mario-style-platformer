@@ -372,6 +372,74 @@ draw() {
     }
 }
 
+// Uses object-oriented programming to create collectible coins
+class Coin {
+
+    constructor({ platform, offsetX }) {
+
+        // Stores the platform associated with the coin
+        this.platform = platform
+
+        // Stores the coin's horizontal offset from its platform
+        this.offsetX = offsetX
+
+        // Sets the coin's dimensions
+        this.width = 30
+        this.height = 40
+
+        // Tracks whether the coin has been collected
+        this.collected = false
+    }
+
+    // Calculates the coin's position relative to its platform
+    get position() {
+        return {
+            x: this.platform.position.x + this.offsetX,
+            y: this.platform.position.y - 70
+        }
+    }
+
+    // Draws the coin onto the canvas
+    draw() {
+
+        // Prevents collected coins from being drawn
+        if (this.collected) return
+
+        c.save()
+
+        // Draws the gold coin
+        c.beginPath()
+        c.ellipse(
+            this.position.x + this.width / 2,
+            this.position.y + this.height / 2,
+            this.width / 2,
+            this.height / 2,
+            0,
+            0,
+            Math.PI * 2
+        )
+
+        c.fillStyle = 'gold'
+        c.fill()
+
+        // Draws the coin's outline
+        c.strokeStyle = '#b8860b'
+        c.lineWidth = 3
+        c.stroke()
+
+        // Draws the coin's centre detail
+        c.fillStyle = '#b8860b'
+        c.fillRect(
+            this.position.x + 12,
+            this.position.y + 10,
+            6,
+            20
+        )
+
+        c.restore()
+    }
+}
+
 // Uses object-oriented programming to manage
 // decorative objects such as backgrounds and hills
 class GenericObject {
@@ -436,6 +504,26 @@ let genericObjects = [
         image: hills
     })
 ]
+
+// Generates three collectible coins above a platform
+function generateCoins(platform) {
+
+    // Loops three times to generate three coins
+    for (let i = 1; i <= 3; i++) {
+
+        // Creates a new coin object and adds it to the coins array
+        coins.push(
+            new Coin({
+
+                // Associates the coin with its platform
+                platform: platform,
+
+                // Spaces the coins evenly and centres them horizontally
+                offsetX: (platform.width / 4) * i - 15
+            })
+        )
+    }
+}
 
 // Initialises and resets the game to its starting state
 function init() {
@@ -526,6 +614,17 @@ enemies = [
     })
 ]
 
+// Clears all existing coins when restarting the game
+coins = []
+
+// Generates three coins above the first ground platform
+generateCoins(platforms[0])
+
+// Generates coins above the three elevated platforms
+generateCoins(platforms[3])
+generateCoins(platforms[4])
+generateCoins(platforms[5])
+
 // Resets the player's score when restarting
 score = 0
 
@@ -555,6 +654,9 @@ let gameOver = false
 // Stores all enemies currently in the game
 let enemies = []
 
+// Stores all collectible coins currently in the game
+let coins = []
+
 // Tracks the player's current score
 let score = 0
 
@@ -578,6 +680,9 @@ if (player.isDefeated) {
 
     // Draws the platforms
     platforms.forEach(platform => platform.draw())
+
+    // Draws the remaining coins during the defeat animation
+    coins.forEach(coin => coin.draw())
 
     // Draws the enemies without moving them
     enemies.forEach(enemy => enemy.draw())
@@ -614,6 +719,13 @@ genericObjects.forEach(genericObject => {
         // Draws the platform onto the canvas
         platform.draw()
     })
+
+    // Loops through all coins in the coins array
+coins.forEach(coin => {
+
+    // Draws each uncollected coin onto the canvas
+    coin.draw()
+})
 
     // Selects the correct animation based on the movement keys
 if (keys.right.pressed) {
@@ -767,6 +879,12 @@ enemies.push(
             height: 35
         })
     )
+
+        // Generates coins above the second-last platform
+    generateCoins(platforms[platforms.length - 2])
+
+    // Generates coins above the last platform
+    generateCoins(platforms[platforms.length - 1])
 }
 
 // Updates all enemies and checks for player collisions
@@ -857,6 +975,34 @@ platforms.forEach(platform => {
 
                 // Positions the player on top of the platform
         player.position.y = platform.position.y - player.height
+    }
+})
+
+// Loops through all collectible coins
+coins.forEach(coin => {
+
+    // Ignores collected coins and prevents collection
+    // when the player has won or lost the game
+    if (coin.collected || gameOver || gameWon) return
+
+    // Checks whether the player overlaps the coin horizontally
+    const horizontalCollision =
+        player.position.x + player.width > coin.position.x &&
+        player.position.x < coin.position.x + coin.width
+
+    // Checks whether the player overlaps the coin vertically
+    const verticalCollision =
+        player.position.y + player.height > coin.position.y &&
+        player.position.y < coin.position.y + coin.height
+
+    // Checks whether the player has touched the coin
+    if (horizontalCollision && verticalCollision) {
+
+        // Marks the coin as collected so it disappears
+        coin.collected = true
+
+        // Increases the player's score by 50 points
+        score += 50
     }
 })
 
