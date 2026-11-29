@@ -919,7 +919,16 @@ enemies.forEach(enemy => {
         enemy.stomp()
 
         // Awards points depending on the enemy type
-        score += enemy.type === 'goomba' ? 100 : 200
+        if (enemy.type === 'goomba') {
+
+            // Awards 100 points for defeating a Goomba
+            score += 100
+
+        } else if (enemy.type === 'koopa') {
+
+            // Awards 200 points for defeating a Koopa
+            score += 200
+        }
 
         // Makes the player bounce after stomping the enemy
         player.velocity.y = -12
