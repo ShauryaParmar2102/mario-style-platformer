@@ -98,6 +98,10 @@ javascript-platformer/
 - Debugging and problem-solving
 - Git and GitHub version control
 
+## 📸 Gameplay Screenshot
+<img width="1278" height="718" alt="image" src="https://github.com/user-attachments/assets/fd8d4359-ca15-46f9-88d5-126c4e435428" />
+
+
 ## 🔮 Future Improvements
 
 - 🪙 Collectible coins
