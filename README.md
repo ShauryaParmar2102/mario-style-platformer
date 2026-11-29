@@ -18,6 +18,7 @@ This project was developed by following a platformer tutorial and extending it w
 - 🔄 Enemy patrol movement and directional animations
 - 💥 Enemy collision and stomping mechanics
 - 🛡️ Koopa shell transformations
+- 🔊 Sound effects for jumping, coin collection, enemy stomping, player defeat and victory
 - 💯 Score tracking system
 - 💫 Player defeat animations
 - 🏁 Finish flag and victory message
