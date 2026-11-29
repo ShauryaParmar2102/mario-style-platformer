@@ -951,6 +951,9 @@ enemies.forEach(enemy => {
         // Defeats the enemy
         enemy.stomp()
 
+        // Plays the enemy stomp sound effect
+        playSound(stompSound)
+
         // Awards points depending on the enemy type
         if (enemy.type === 'goomba') {
 
@@ -973,6 +976,9 @@ enemies.forEach(enemy => {
 
     // Activates the player's defeat animation
     player.isDefeated = true
+
+    // Plays the player's defeat sound effect
+    playSound(defeatSound)
 
     // Resets the defeat animation
     player.loseFrame = 0
@@ -1036,7 +1042,7 @@ coins.forEach(coin => {
     const verticalCollision =
         player.position.y + player.height > coin.position.y &&
         player.position.y < coin.position.y + coin.height
-        
+
     // Checks whether the player has touched the coin
     if (horizontalCollision && verticalCollision) {
 
@@ -1085,6 +1091,9 @@ c.fillText('FINISH', finishLineX + 30, 250)
 if (player.position.x + player.width >= finishLineX && !gameOver && !gameWon) {
     gameWon = true
 
+    // Plays the level completion sound effect
+    playSound(victorySound)
+
     // Resets the game immediately
     init()
 
@@ -1113,6 +1122,9 @@ if (gameWon) {
 // Checks if the player has fallen into a death pit
 if (player.position.y > canvas.height && !gameOver && !gameWon) {
     gameOver = true
+
+    // Plays the sound effect for falling into a death pit
+    playSound(fallSound)
 
     // Restarts the game after 2 seconds
     setTimeout(() => {
@@ -1215,6 +1227,10 @@ window.addEventListener('keydown', ({ code }) => {
     console.log('up')
     // Makes the player jump higher
     player.velocity.y = -20
+
+    // Plays the player's jumping sound effect
+    playSound(jumpSound)
+
     break
     }
 })
