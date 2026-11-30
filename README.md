@@ -8,6 +8,7 @@ This project was developed by following a platformer tutorial and extending it w
 
 - 🕹️ Player movement and jumping
 - 🏃 Standing and running animations
+- 🏆 Player victory animations
 - ↔️ Left and right-facing sprite animations
 - 🌍 Horizontal world scrolling
 - 🏔️ Parallax background scrolling
