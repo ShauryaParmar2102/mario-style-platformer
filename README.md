@@ -14,9 +14,11 @@ This project was developed by following a platformer tutorial and extending it w
 - 🧱 Dynamic platform generation
 - 🍄 Goomba enemies
 - 🐢 Koopa Troopa enemies
+- 🪙 Collectible coins
 - 🔄 Enemy patrol movement and directional animations
 - 💥 Enemy collision and stomping mechanics
 - 🛡️ Koopa shell transformations
+- 🔊 Sound effects for jumping, coin collection, enemy stomping, player defeat and victory
 - 💯 Score tracking system
 - 💫 Player defeat animations
 - 🏁 Finish flag and victory message
@@ -45,6 +47,7 @@ This project was developed by following a platformer tutorial and extending it w
 |---|---:|
 | Stomp a Goomba | +100 |
 | Stomp a Koopa Troopa | +200 |
+| Collect a coin | +50 |
 
 The score resets when the game restarts.
 
@@ -104,10 +107,7 @@ javascript-platformer/
 
 ## 🔮 Future Improvements
 
-- ❤️ Player health and lives
-- 🔊 Sound effects and background music
 - ⚡ Power-ups
-- 🚩 Checkpoints
 - 🗺️ Multiple levels
 - 👹 Boss battles
 - 🏅 High-score leaderboard
