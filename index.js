@@ -92,6 +92,22 @@ for (let i = 1; i <= 8; i++) {
     loseSprites.push(image)
 }
 
+// Stores the player's victory animation sprites
+const victorySprites = []
+
+// Loads all eight victory animation frames
+for (let i = 1; i <= 8; i++) {
+
+    // Creates a new image object
+    const image = new Image()
+
+    // Sets the image path for the current victory frame
+    image.src = `./victory_sprites/spriteVictory${i}.png`
+
+    // Adds the image to the victory sprites array
+    victorySprites.push(image)
+}
+
 const canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d')
 
@@ -151,6 +167,12 @@ class Player {
 
         // Controls the speed of the defeat animation
         this.loseFrameCounter = 0
+
+        // Tracks the current victory animation frame
+        this.victoryFrame = 0
+
+        // Controls the speed of the victory animation
+        this.victoryFrameCounter = 0
     }
 
 // Draws the player's current animation frame onto the canvas
@@ -189,6 +211,34 @@ playLoseAnimation() {
         loseSprites[this.loseFrame],
         this.position.x - 40,
         this.position.y - 30,
+        180,
+        180
+    )
+}
+
+// Plays the player's victory animation
+playVictoryAnimation() {
+
+    // Advances the victory animation counter
+    this.victoryFrameCounter++
+
+    // Changes the sprite every 10 animation frames
+    if (this.victoryFrameCounter >= 10) {
+
+        // Resets the animation counter
+        this.victoryFrameCounter = 0
+
+        // Advances to the next sprite until the final frame
+        if (this.victoryFrame < victorySprites.length - 1) {
+            this.victoryFrame++
+        }
+    }
+
+    // Draws the current victory sprite onto the canvas
+    c.drawImage(
+        victorySprites[this.victoryFrame],
+        this.position.x + this.width / 2 - 90,
+        this.position.y + this.height - 180,
         180,
         180
     )
@@ -693,6 +743,41 @@ let coins = []
 // Tracks the player's current score
 let score = 0
 
+// Draws the finish flag onto the canvas
+function drawFinishFlag() {
+
+    // Calculates the finish flag's position
+    const finishLineX = 15000 - scrollOffSet
+
+    // Draws the flagpole
+    c.fillStyle = 'white'
+    c.fillRect(finishLineX, 270, 8, 200)
+
+    // Draws the checkered flag using rows and columns
+    for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 6; col++) {
+
+            // Alternates between black and white squares
+            c.fillStyle =
+                (row + col) % 2 === 0 ? 'white' : 'black'
+
+            // Draws each square of the flag
+            c.fillRect(
+                finishLineX + 8 + col * 10,
+                270 + row * 10,
+                10,
+                10
+            )
+        }
+    }
+
+    // Displays the finish label above the flag
+    c.fillStyle = 'white'
+    c.font = 'bold 24px Arial'
+    c.textAlign = 'center'
+    c.fillText('FINISH', finishLineX + 30, 250)
+}
+
 // Creates the game's animation loop
 function animate() {
     requestAnimationFrame(animate)
@@ -728,7 +813,7 @@ if (player.isDefeated) {
         c.fillStyle = 'red'
         c.font = 'bold 50px Arial'
         c.textAlign = 'center'
-        c.fillText('Game Over!', canvas.width / 2, canvas.height / 2)
+         c.fillText('Game Over!', canvas.width / 2, 70)
     }
 
     // Displays the player's final score
@@ -759,6 +844,36 @@ coins.forEach(coin => {
     // Draws each uncollected coin onto the canvas
     coin.draw()
 })
+
+// Displays the victory animation without updating the game world
+if (gameWon) {
+
+    // Draws the enemies without moving them
+    enemies.forEach(enemy => enemy.draw())
+
+    // Draws the finish flag
+    drawFinishFlag()
+
+    // Plays the player's victory animation
+    player.playVictoryAnimation()
+
+    // Displays the victory message
+    c.fillStyle = 'gold'
+    c.font = 'bold 50px Arial'
+    c.textAlign = 'center'
+    
+    // Displays the victory message at the top centre
+    c.fillText('You win!', canvas.width / 2, 70)
+
+    // Displays the player's final score
+    c.fillStyle = 'white'
+    c.font = 'bold 28px Arial'
+    c.textAlign = 'left'
+    c.fillText('Score: ' + score, 20, 40)
+
+    // Prevents normal gameplay from continuing
+    return
+}
 
     // Selects the correct animation based on the movement keys
 if (keys.right.pressed) {
@@ -1057,66 +1172,38 @@ coins.forEach(coin => {
     }
 })
 
-// Calculates the finish flag's position as the world scrolls
+// Calculates the finish flag's position for collision detection
 const finishLineX = 15000 - scrollOffSet
 
-// Draws the flagpole
-c.fillStyle = 'white'
-c.fillRect(finishLineX, 270, 8, 200)
+// Draws the finish flag
+drawFinishFlag()
 
-// Draws the checkered flag using rows and columns
-for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 6; col++) {
-
-        // Alternates between black and white squares
-        c.fillStyle = (row + col) % 2 === 0 ? 'white' : 'black'
-
-        // Draws each square of the flag
-        c.fillRect(
-            finishLineX + 8 + col * 10,
-            270 + row * 10,
-            10,
-            10
-        )
-    }
-}
-
-// Displays the finish label above the flag
-c.fillStyle = 'white'
-c.font = 'bold 24px Arial'
-c.textAlign = 'center'
-c.fillText('FINISH', finishLineX + 30, 250)
-
-// Immediately restarts the game when the player touches the flag
+// Detects when the player reaches the finish flag
 if (player.position.x + player.width >= finishLineX && !gameOver && !gameWon) {
+
+    // Activates the victory state
     gameWon = true
 
     // Plays the level completion sound effect
     playSound(victorySound)
 
-    // Resets the game immediately
-    init()
+    // Resets the victory animation counters
+    player.victoryFrame = 0
+    player.victoryFrameCounter = 0
 
-    // Removes the victory message after 2 seconds
+    // Stops the player's movement
+    player.velocity.x = 0
+    player.velocity.y = 0
+
+    // Clears the movement key states
+    keys.left.pressed = false
+    keys.right.pressed = false
+
+    // Restarts the game after 5 seconds
     setTimeout(() => {
+        init()
         gameWon = false
-    }, 2000)
-}
-
-// Displays the victory message on the canvas
-if (gameWon) {
-    c.fillStyle = 'gold'
-    c.font = 'bold 50px Arial'
-    c.textAlign = 'center'
-    c.fillText('You win!', canvas.width / 2, canvas.height / 2)
-}
-
-// Displays the victory message
-if (gameWon) {
-    c.fillStyle = 'gold'
-    c.font = 'bold 50px Arial'
-    c.textAlign = 'center'
-    c.fillText('You win!', canvas.width / 2, canvas.height / 2)
+    }, 5000)
 }
 
 // Checks if the player has fallen into a death pit
@@ -1138,7 +1225,7 @@ if (gameOver && !player.isDefeated) {
     c.fillStyle = 'red'
     c.font = 'bold 50px Arial'
     c.textAlign = 'center'
-    c.fillText('Game Over!', canvas.width / 2, canvas.height / 2)
+    c.fillText('Game Over!', canvas.width / 2, 70)
 }
 
 // Sets the appearance of the score counter
@@ -1172,7 +1259,10 @@ Promise.all([
     koopaShell.decode(),
 
     // Waits for all eight defeat sprites to finish loading
-    ...loseSprites.map(image => image.decode())
+...loseSprites.map(image => image.decode()),
+
+// Waits for all eight victory sprites to finish loading
+...victorySprites.map(image => image.decode())
 ]).then(() => {
 
     // Creates the level and player
