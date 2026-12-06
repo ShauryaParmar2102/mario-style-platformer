@@ -302,7 +302,7 @@ function drawMainMenu() {
     c.fillStyle = 'white'
     c.font = 'bold 58px Arial'
 
-    c.fillText('JAVASCRIPT', 70, 150)
+    c.fillText('PLANET', 70, 150)
 
     // Displays the second part with a glowing effect
     c.shadowColor = '#429dff'
@@ -310,7 +310,7 @@ function drawMainMenu() {
     c.fillStyle = '#92ceff'
     c.font = 'bold 65px Arial'
 
-    c.fillText('PLATFORMER', 70, 220)
+    c.fillText('QUEST', 70, 220)
 
     c.shadowBlur = 0
 
