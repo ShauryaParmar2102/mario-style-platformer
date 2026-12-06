@@ -20,13 +20,16 @@ koopaWalk2.src = './enemies/koopaWalk2.png'
 const koopaShell = new Image()
 koopaShell.src = './enemies/koopaShell.png'
 
-const platform = new Image()
+// Loads the default Alien Planet platform
+let platform = new Image()
 platform.src = './platform.png'
 
-const hills = new Image()
+// Loads the default Alien Planet hills
+let hills = new Image()
 hills.src = './hills.png'
 
-const background = new Image()
+// Loads the default Alien Planet background
+let background = new Image()
 background.src = './background.png'
 
 // Loads the coin collection sound effect
@@ -334,8 +337,8 @@ class Enemy {
             y: platform.position.y - this.height
         }
 
-        // Sets the enemy's movement speed
-        this.speed = 2
+        // Sets enemy speed based on the selected level
+        this.speed = getCurrentLevel().enemySpeed
 
         // Determines the enemy's walking direction
         this.direction = -1
@@ -632,7 +635,7 @@ platforms = [
 
     // Third ground platform with a death pit before it
     new Platform({
-        x: platform.width * 2 + 100 - 3,
+        x: platform.width * 2 + getCurrentLevel().groundGap - 3,
         y: 470,
         image: platform
     }),
@@ -746,8 +749,9 @@ let score = 0
 // Draws the finish flag onto the canvas
 function drawFinishFlag() {
 
-    // Calculates the finish flag's position
-    const finishLineX = 15000 - scrollOffSet
+    // Calculates the finish position for the selected level
+    const finishLineX =
+        getCurrentLevel().finishDistance - scrollOffSet
 
     // Draws the flagpole
     c.fillStyle = 'white'
@@ -778,10 +782,23 @@ function drawFinishFlag() {
     c.fillText('FINISH', finishLineX + 30, 250)
 }
 
-// Creates the game's animation loop
 function animate() {
     requestAnimationFrame(animate)
+
+    // Displays the main menu
+    if (currentScreen === 'menu') {
+        drawMainMenu()
+        return
+    }
+
+    // Displays the world map
+    if (currentScreen === 'map') {
+        drawWorldMap()
+        return
+    }
+
     c.fillStyle = 'white'
+    
     // Clears the canvas before drawing the next frame
     c.fillRect(0, 0, canvas.width, canvas.height)
 
@@ -844,6 +861,25 @@ coins.forEach(coin => {
     // Draws each uncollected coin onto the canvas
     coin.draw()
 })
+
+// Freezes gameplay while the pause menu is open
+if (gamePaused) {
+
+    // Draws the enemies without updating their movement
+    enemies.forEach(enemy => enemy.draw())
+
+    // Draws the player without updating movement or physics
+    player.draw()
+
+    // Draws the finish flag
+    drawFinishFlag()
+
+    // Displays the pause menu
+    drawPauseMenu()
+
+    // Prevents gameplay updates
+    return
+}
 
 // Displays the victory animation without updating the game world
 if (gameWon) {
@@ -980,8 +1016,11 @@ const lastPlatform = groundPlatforms[groundPlatforms.length - 1]
 // Generates new ground and elevated platforms
 if (lastPlatform.position.x + lastPlatform.width < canvas.width) {
 
-    // Calculates the next ground platform's position
-    const nextX = lastPlatform.position.x + lastPlatform.width + 100
+    // Calculates the next platform position using the level's gap size
+    const nextX =
+        lastPlatform.position.x +
+        lastPlatform.width +
+        getCurrentLevel().groundGap
 
 // Creates a new ground platform
 const newPlatform = new Platform({
@@ -1172,8 +1211,9 @@ coins.forEach(coin => {
     }
 })
 
-// Calculates the finish flag's position for collision detection
-const finishLineX = 15000 - scrollOffSet
+// Calculates the finish position for the selected level
+const finishLineX =
+    getCurrentLevel().finishDistance - scrollOffSet
 
 // Draws the finish flag
 drawFinishFlag()
@@ -1199,11 +1239,25 @@ if (player.position.x + player.width >= finishLineX && !gameOver && !gameWon) {
     keys.left.pressed = false
     keys.right.pressed = false
 
-    // Restarts the game after 5 seconds
-    setTimeout(() => {
-        init()
-        gameWon = false
-    }, 5000)
+    // Saves the current level as completed
+    completeLevel(currentLevelId)
+
+// Returns to the world map after the victory animation
+setTimeout(() => {
+
+    // Stops the current level's soundtrack
+    stopLevelMusic()
+
+    // Resets the victory state
+    gameWon = false
+
+    // Switches to the world map
+    currentScreen = 'map'
+
+    // Restarts the menu music
+    playMenuMusic()
+
+}, 5000)
 }
 
 // Checks if the player has fallen into a death pit
@@ -1236,6 +1290,43 @@ c.textAlign = 'left'
 // Displays the player's current score
 c.fillText('Score: ' + score, 20, 40)
 
+// Calculates the player's progress through the level
+const progress = Math.min(
+    100,
+    Math.max(0, Math.floor(
+        ((scrollOffSet + player.position.x + player.width) /
+        getCurrentLevel().finishDistance) * 100
+    ))
+)
+
+// Displays the current level name and progress
+c.textAlign = 'right'
+c.font = 'bold 22px Arial'
+
+c.fillText(
+    getCurrentLevel().name + ' - ' + progress + '%',
+    canvas.width - 20,
+    40
+)
+
+// Draws the progress bar background
+c.fillStyle = 'rgba(0, 0, 0, 0.5)'
+c.fillRect(canvas.width - 270, 55, 250, 15)
+
+// Draws the completed portion of the progress bar
+c.fillStyle = '#22c55e'
+c.fillRect(
+    canvas.width - 270,
+    55,
+    250 * (progress / 100),
+    15
+)
+
+// Displays the pause button during active gameplay
+if (!gameOver && !gameWon && !gamePaused) {
+    drawGameplayPauseButton()
+}
+
 } // Closes the animate function
 
 
@@ -1265,17 +1356,60 @@ Promise.all([
 ...victorySprites.map(image => image.decode())
 ]).then(() => {
 
-    // Creates the level and player
-    init()
+// Handles mouse clicks based on the current screen
+canvas.addEventListener('click', event => {
+
+    if (currentScreen === 'menu') {
+        handleMainMenuClick(event)
+
+    } else if (currentScreen === 'map') {
+        handleWorldMapClick(event)
+
+    } else if (currentScreen === 'playing') {
+        handlePauseMenuClick(event)
+    }
+})
+
+// Handles mouse movement and button hover effects
+canvas.addEventListener('mousemove', event => {
+
+    if (currentScreen === 'menu') {
+        handleMainMenuMouseMove(event)
+
+    } else if (currentScreen === 'map') {
+        handleWorldMapMouseMove(event)
+
+    } else if (currentScreen === 'playing') {
+        handlePauseMenuMouseMove(event)
+    }
+})
+
+    // Attempts to start the main menu music
+    playMenuMusic()
 
     // Starts the animation loop
     animate()
 })
 
-window.addEventListener('keydown', ({ code }) => {
+window.addEventListener('keydown', ({ code, repeat }) => {
 
-    // Prevents all keyboard input during the defeat animation
-    if (gameOver || gameWon) return
+    // Toggles the pause menu using ESC or P
+    if (code === 'Escape' || code === 'KeyP') {
+
+        if (!repeat) {
+            togglePause()
+        }
+
+        return
+    }
+
+    // Prevents gameplay controls while paused or outside gameplay
+    if (
+        currentScreen !== 'playing' ||
+        gameOver ||
+        gameWon ||
+        gamePaused
+    ) return
 
     switch (code) {
         case 'KeyA':
@@ -1327,6 +1461,9 @@ window.addEventListener('keydown', ({ code }) => {
 
 // Handles keyboard releases
 window.addEventListener('keyup', ({ code }) => {
+
+        // Ignores keyboard releases while paused
+    if (currentScreen !== 'playing' || gamePaused) return
     //console.log(keyCode)
 
 switch (code) {
