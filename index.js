@@ -408,11 +408,21 @@ class Enemy {
         // Determines whether the enemy is a Goomba or Koopa
         this.type = type
 
-        // Sets the enemy's displayed width
-        this.width = 90
+        // ==================================================
+        // ENEMY DIMENSIONS
+        // ==================================================
 
-        // Sets different heights for Goombas and Koopas
-        this.height = type === 'goomba' ? 80 : 120
+        // Sets the Goomba's dimensions
+        if (type === 'goomba') {
+            this.width = 70
+            this.height = 62
+        }
+
+        // Sets the Koopa's dimensions
+        else if (type === 'koopa') {
+            this.width = 75
+            this.height = 85
+        }
 
         // Sets the enemy's starting position
         this.position = {
@@ -538,13 +548,13 @@ draw() {
 
             // Switches to the squashed Goomba sprite
             this.currentSprite = goombaSquashed
-            this.height = 20
+            this.height = 13
 
         } else {
 
             // Switches the Koopa into its shell
             this.currentSprite = koopaShell
-            this.height = 45
+            this.height = 25
         }
 
         // Keeps the defeated enemy on top of its platform
