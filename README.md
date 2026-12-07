@@ -262,7 +262,6 @@ javascript-platformer/
 Planet Quest is a completed playable project. Potential future updates include:
 
 - 🎬 End credits scene
-- ⚡ Power-ups
 - 🪐 Additional planets
 - 👹 Boss battles
 - 🏅 High-score leaderboard
