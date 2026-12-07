@@ -1,3 +1,7 @@
+// ==================================================
+// GOOMBA ENEMY SPRITES
+// ==================================================
+
 // Loads the Goomba walking sprites
 const goombaWalk1 = new Image()
 goombaWalk1.src = './enemies/goombaWalk1.png'
@@ -8,6 +12,10 @@ goombaWalk2.src = './enemies/goombaWalk2.png'
 // Loads the squashed Goomba sprite
 const goombaSquashed = new Image()
 goombaSquashed.src = './enemies/goombaSquashed.png'
+
+// ==================================================
+// KOOPA ENEMY SPRITES
+// ==================================================
 
 // Loads the Koopa walking sprites
 const koopaWalk1 = new Image()
@@ -20,6 +28,10 @@ koopaWalk2.src = './enemies/koopaWalk2.png'
 const koopaShell = new Image()
 koopaShell.src = './enemies/koopaShell.png'
 
+// ==================================================
+// DEFAULT LEVEL ASSETS (LEVEL DESIGN)
+// ==================================================
+
 // Loads the default Alien Planet platform
 let platform = new Image()
 platform.src = './platform.png'
@@ -31,6 +43,10 @@ hills.src = './hills.png'
 // Loads the default Alien Planet background
 let background = new Image()
 background.src = './background.png'
+
+// ==================================================
+// GAME SOUND EFFECTS
+// ==================================================
 
 // Loads the coin collection sound effect
 const coinSound = new Audio('./sounds/coin.wav')
@@ -50,6 +66,10 @@ const fallSound = new Audio('./sounds/fall.wav')
 // Loads the level completion sound effect
 const victorySound = new Audio('./sounds/victory.wav')
 
+// ==================================================
+// SOUND EFFECT PLAYBACK
+// ==================================================
+
 // Plays the specified sound effect
 function playSound(sound) {
 
@@ -65,9 +85,17 @@ function playSound(sound) {
     })
 }
 
+// ==================================================
+// SMALL PLATFORM IMAGE
+// ==================================================
+
 // Loads the small platform image
 const platformSmallTall = new Image()
 platformSmallTall.src = './platformSmallTall.png'
+
+// ==================================================
+// PLAYER STANDING AND RUNNING SPRITES
+// ==================================================
 
 // Loads the right-facing running sprite
 const spriteRunRight = new Image()
@@ -85,6 +113,10 @@ spriteStandRight.src = './spriteStandRight.png'
 const spriteStandLeft = new Image()
 spriteStandLeft.src = './spriteStandLeft.png'
 
+// ==================================================
+// PLAYER DEFEAT ANIMATION SPRITES
+// ==================================================
+
 // Stores the player's defeat animation sprites
 const loseSprites = []
 
@@ -94,6 +126,10 @@ for (let i = 1; i <= 8; i++) {
     image.src = `./lose_sprites/spriteLose${i}.png`
     loseSprites.push(image)
 }
+
+// ==================================================
+// PLAYER VICTORY ANIMATION SPRITES
+// ==================================================
 
 // Stores the player's victory animation sprites
 const victorySprites = []
@@ -111,17 +147,33 @@ for (let i = 1; i <= 8; i++) {
     victorySprites.push(image)
 }
 
+// ==================================================
+// CANVAS SETUP
+// ==================================================
+
 const canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d')
 
 canvas.width = 1024
 canvas.height = 576
 
+// ==================================================
+// GRAVITY AND PHYSICS SETTINGS
+// ==================================================
+
 const gravity = 1.5
+
+// ==================================================
+// PLAYER CLASS
+// ==================================================
 
 // Uses object-oriented programming to manage the player's
 // properties, movement, physics and sprite animations
 class Player {
+
+    // ==================================================
+    // PLAYER PROPERTIES AND INITIAL STATE
+    // ==================================================
 
     // Sets the player's initial properties when created
     constructor() {
@@ -137,6 +189,9 @@ class Player {
 
         this.width = 60
         this.height = 150
+
+        // Tracks whether the player is standing on a platform
+        this.isGrounded = false
 
         // Sets the player's initial standing sprite
         this.image = spriteStandRight
@@ -178,6 +233,10 @@ class Player {
         this.victoryFrameCounter = 0
     }
 
+// ==================================================
+// DRAW PLAYER SPRITE
+// ==================================================
+
 // Draws the player's current animation frame onto the canvas
 draw() {
     c.drawImage(
@@ -192,6 +251,10 @@ draw() {
         this.height             // Displayed height of the player
     )
 }
+
+// ==================================================
+// PLAYER DEFEAT ANIMATION
+// ==================================================
 
 // Plays the player's loose animation
 playLoseAnimation() {
@@ -218,6 +281,10 @@ playLoseAnimation() {
         180
     )
 }
+
+// ==================================================
+// PLAYER VICTORY ANIMATION
+// ==================================================
 
 // Plays the player's victory animation
 playVictoryAnimation() {
@@ -246,6 +313,10 @@ playVictoryAnimation() {
         180
     )
 }
+
+// ==================================================
+// PLAYER UPDATE AND MOVEMENT PHYSICS
+// ==================================================
 
 // Updates the player every animation frame
 update() {
@@ -278,6 +349,10 @@ if (this.isDefeated) {
 }
 
 } // Closes the Player class
+
+// ==================================================
+// PLATFORM CLASS
+// ==================================================
 
 // Uses object-oriented programming to create reusable
 // platform objects with positions, dimensions and images
@@ -313,9 +388,17 @@ class Platform {
     }
 }
 
+// ==================================================
+// ENEMY CLASS
+// ==================================================
+
 // Uses object-oriented programming to create reusable
 // enemy objects with movement, animations and defeat behaviour
 class Enemy {
+
+    // ==================================================
+    // ENEMY PROPERTIES AND INITIAL STATE
+    // ==================================================
 
     constructor({ platform, type }) {
 
@@ -361,6 +444,10 @@ class Enemy {
         this.currentSprite = this.sprites[0]
     }
 
+// ==================================================
+// DRAW ENEMY SPRITE
+// ==================================================
+
 // Draws the enemy facing its current movement direction
 draw() {
 
@@ -390,6 +477,10 @@ draw() {
     // Restores the original canvas settings
     c.restore()
 }
+
+    // ==================================================
+    // ENEMY MOVEMENT AND ANIMATION
+    // ==================================================
 
     // Updates the enemy's movement and animation
     update() {
@@ -433,6 +524,10 @@ draw() {
         this.draw()
     }
 
+    // ==================================================
+    // ENEMY STOMP AND DEFEAT
+    // ==================================================
+
     // Defeats the enemy when the player jumps on it
     stomp() {
 
@@ -458,6 +553,10 @@ draw() {
     }
 }
 
+// ==================================================
+// COIN CLASS
+// ==================================================
+
 // Uses object-oriented programming to create collectible coins
 class Coin {
 
@@ -477,6 +576,10 @@ class Coin {
         this.collected = false
     }
 
+    // ==================================================
+    // COIN POSITION
+    // ==================================================
+
     // Calculates the coin's position relative to its platform
     get position() {
         return {
@@ -484,6 +587,10 @@ class Coin {
             y: this.platform.position.y - 70
         }
     }
+
+    // ==================================================
+    // DRAW COLLECTIBLE COINS
+    // ==================================================
 
     // Draws the coin onto the canvas
     draw() {
@@ -526,6 +633,10 @@ class Coin {
     }
 }
 
+// ==================================================
+// GENERIC OBJECT CLASS (BACKGROUND AND HILLS)
+// ==================================================
+
 // Uses object-oriented programming to manage
 // decorative objects such as backgrounds and hills
 class GenericObject {
@@ -553,10 +664,18 @@ class GenericObject {
     }
 }
 
+// ==================================================
+// INITIAL GAME OBJECTS
+// ==================================================
+
 const platformImage = platform
 
 // Creates a new player object from the Player class
 let player = new Player()
+
+// ==================================================
+// INITIAL GROUND PLATFORMS
+// ==================================================
 
 // Creates an array of platforms at different positions
 let platforms = [
@@ -577,6 +696,10 @@ let platforms = [
     })
 ]
 
+// ==================================================
+// INITIAL BACKGROUND AND HILLS
+// ==================================================
+
 // Creates decorative background objects
 let genericObjects = [
     new GenericObject({
@@ -590,6 +713,10 @@ let genericObjects = [
         image: hills
     })
 ]
+
+// ==================================================
+// COIN GENERATION
+// ==================================================
 
 // Generates three collectible coins above a platform
 function generateCoins(platform) {
@@ -611,14 +738,31 @@ function generateCoins(platform) {
     }
 }
 
+// ==================================================
+// LEVEL INITIALISATION AND RESTART
+// ==================================================
+
 // Initialises and resets the game to its starting state
 function init() {
+
+// ==================================================
+// RESET PLAYER
+// ==================================================
 
 // Creates a new player object from the Player class
 player = new Player()
 
+// ==================================================
+// STARTING PLATFORM LAYOUT (LEVEL DESIGN)
+// ==================================================
+
 // Creates an array of ground and elevated platforms
 platforms = [
+
+    // ==================================================
+    // STARTING GROUND PLATFORMS
+    // ==================================================
+
     // First ground platform
     new Platform({
         x: -1,
@@ -639,6 +783,10 @@ platforms = [
         y: 470,
         image: platform
     }),
+
+// ==================================================
+// STARTING ELEVATED PLATFORMS
+// ==================================================
 
 // First elevated platform
 new Platform({
@@ -668,6 +816,10 @@ new Platform({
 })
 ]
 
+// ==================================================
+// SET LEVEL BACKGROUND AND HILLS
+// ==================================================
+
 // Creates decorative background objects
 genericObjects = [
     new GenericObject({
@@ -682,6 +834,10 @@ genericObjects = [
     })
 ]
 
+// ==================================================
+// STARTING ENEMY PLACEMENT
+// ==================================================
+
 // Creates the enemies at the beginning of the level
 enemies = [
     new Enemy({
@@ -692,13 +848,12 @@ enemies = [
     new Enemy({
         platform: platforms[2],
         type: 'koopa'
-    }),
-
-    new Enemy({
-        platform: platforms[3],
-        type: 'goomba'
     })
 ]
+
+// ==================================================
+// RESET AND GENERATE STARTING COINS
+// ==================================================
 
 // Clears all existing coins when restarting the game
 coins = []
@@ -711,12 +866,28 @@ generateCoins(platforms[3])
 generateCoins(platforms[4])
 generateCoins(platforms[5])
 
+// ==================================================
+// RESET SCORE AND SCROLLING DISTANCE
+// ==================================================
+
 // Resets the player's score when restarting
 score = 0
 
-    // Resets the scrolling distance when restarting
-    scrollOffSet = 0
+// Resets the scrolling distance when restarting
+scrollOffSet = 0
+
+// ==================================================
+// RESET LEVEL CHECKPOINTS
+// ==================================================
+
+// Resets checkpoints when starting or restarting a level
+resetCheckpoints()
+
 }
+
+// ==================================================
+// MOVEMENT KEY STATES
+// ==================================================
 
 // Tracks which movement keys are pressed
 const keys = {
@@ -727,6 +898,10 @@ const keys = {
         pressed: false
     },
 }
+
+// ==================================================
+// GAME STATE AND PROGRESSION VARIABLES
+// ==================================================
 
 // Tracks how far the game world has scrolled horizontally
 let scrollOffSet = 0
@@ -745,6 +920,10 @@ let coins = []
 
 // Tracks the player's current score
 let score = 0
+
+// ==================================================
+// DRAW LEVEL FINISH FLAG
+// ==================================================
 
 // Draws the finish flag onto the canvas
 function drawFinishFlag() {
@@ -782,8 +961,16 @@ function drawFinishFlag() {
     c.fillText('FINISH', finishLineX + 30, 250)
 }
 
+// ==================================================
+// MAIN GAME ANIMATION LOOP
+// ==================================================
+
 function animate() {
     requestAnimationFrame(animate)
+
+    // ==================================================
+    // MAIN MENU SCREEN
+    // ==================================================
 
     // Displays the main menu
     if (currentScreen === 'menu') {
@@ -791,11 +978,19 @@ function animate() {
         return
     }
 
+    // ==================================================
+    // WORLD MAP SCREEN
+    // ==================================================
+
     // Displays the world map
     if (currentScreen === 'map') {
         drawWorldMap()
         return
     }
+
+    // ==================================================
+    // CLEAR CANVAS AND DRAW LEVEL BACKGROUND
+    // ==================================================
 
     c.fillStyle = 'white'
     
@@ -804,6 +999,10 @@ function animate() {
 
 // Draws the background across the entire canvas
 c.drawImage(background, 0, 0, canvas.width, canvas.height)
+
+// ==================================================
+// PLAYER DEFEAT SCREEN
+// ==================================================
 
 // Displays the defeat animation without updating the game world
 if (player.isDefeated) {
@@ -815,6 +1014,9 @@ if (player.isDefeated) {
 
     // Draws the platforms
     platforms.forEach(platform => platform.draw())
+
+    // Draws checkpoints during the defeat animation
+    drawCheckpoints()
 
     // Draws the remaining coins during the defeat animation
     coins.forEach(coin => coin.draw())
@@ -843,6 +1045,10 @@ if (player.isDefeated) {
     return
 }
 
+// ==================================================
+// DRAW HILLS (PARALLAX SCROLLING)
+// ==================================================
+
 // Draws the hills separately for parallax scrolling
 genericObjects.forEach(genericObject => {
     if (genericObject.image !== background) {
@@ -850,10 +1056,25 @@ genericObjects.forEach(genericObject => {
     }
 })
 
+    // ==================================================
+    // DRAW LEVEL PLATFORMS
+    // ==================================================
+
     platforms.forEach(platform => {
         // Draws the platform onto the canvas
         platform.draw()
     })
+
+    // ==================================================
+    // DRAW LEVEL CHECKPOINTS
+    // ==================================================
+
+    // Displays the checkpoint flags
+    drawCheckpoints()
+
+    // ==================================================
+    // DRAW LEVEL COINS
+    // ==================================================
 
     // Loops through all coins in the coins array
 coins.forEach(coin => {
@@ -861,6 +1082,10 @@ coins.forEach(coin => {
     // Draws each uncollected coin onto the canvas
     coin.draw()
 })
+
+// ==================================================
+// PAUSE MENU AND FREEZE GAMEPLAY
+// ==================================================
 
 // Freezes gameplay while the pause menu is open
 if (gamePaused) {
@@ -880,6 +1105,10 @@ if (gamePaused) {
     // Prevents gameplay updates
     return
 }
+
+// ==================================================
+// LEVEL VICTORY SCREEN
+// ==================================================
 
 // Displays the victory animation without updating the game world
 if (gameWon) {
@@ -911,6 +1140,10 @@ if (gameWon) {
     return
 }
 
+    // ==================================================
+    // PLAYER SPRITE SELECTION
+    // ==================================================
+
     // Selects the correct animation based on the movement keys
 if (keys.right.pressed) {
     player.currentSprite = player.sprites.run.right
@@ -932,6 +1165,10 @@ if (keys.right.pressed) {
     player.width = player.sprites.stand.width
 }
 
+    // ==================================================
+    // TRACK PREVIOUS POSITION AND UPDATE PLAYER
+    // ==================================================
+
     // Stores the player's bottom position before moving
     const previousPlayerBottom =
         player.position.y + player.height
@@ -942,6 +1179,10 @@ if (keys.right.pressed) {
     // Updates the player's position and appearance
     player.update()
 
+
+// ==================================================
+// PLAYER MOVEMENT AND WORLD SCROLLING
+// ==================================================
 
 // Controls the player's horizontal movement
 if (keys.right.pressed && player.position.x < 400) {
@@ -1006,12 +1247,20 @@ enemies.forEach(enemy => {
     }
 }
 
+// ==================================================
+// FIND LAST GROUND PLATFORM
+// ==================================================
+
 // Finds the last ground platform
 const groundPlatforms = platforms.filter(platform => {
     return platform.position.y === 470
 })
 
 const lastPlatform = groundPlatforms[groundPlatforms.length - 1]
+
+// ==================================================
+// DYNAMIC PLATFORM GENERATION (LEVEL DESIGN)
+// ==================================================
 
 // Generates new ground and elevated platforms
 if (lastPlatform.position.x + lastPlatform.width < canvas.width) {
@@ -1032,6 +1281,10 @@ const newPlatform = new Platform({
 // Adds the new platform to the platforms array
 platforms.push(newPlatform)
 
+// ==================================================
+// DYNAMIC ENEMY GENERATION
+// ==================================================
+
 // Randomly selects an enemy type
 const enemyType = Math.random() < 0.5
     ? 'goomba'
@@ -1044,6 +1297,10 @@ enemies.push(
         type: enemyType
     })
 )
+
+    // ==================================================
+    // DYNAMIC ELEVATED PLATFORM GENERATION
+    // ==================================================
 
     // Generates a smaller elevated platform
     platforms.push(
@@ -1067,12 +1324,29 @@ enemies.push(
         })
     )
 
-        // Generates coins above the second-last platform
+// ==================================================
+// DYNAMIC COIN GENERATION
+// ==================================================
+
+    // Generates coins above the second-last platform
     generateCoins(platforms[platforms.length - 2])
 
     // Generates coins above the last platform
     generateCoins(platforms[platforms.length - 1])
+
+    // ==================================================
+    // DYNAMIC CHECKPOINT GENERATION
+    // ==================================================
+
+    // Generates checkpoints on newly created ground platforms
+    registerCheckpoints()
+
+
 }
+
+// ==================================================
+// ENEMY COLLISION DETECTION
+// ==================================================
 
 // Updates all enemies and checks for player collisions
 enemies.forEach(enemy => {
@@ -1100,6 +1374,10 @@ enemies.forEach(enemy => {
         previousPlayerBottom <= enemy.position.y &&
         player.position.y + player.height >= enemy.position.y
 
+    // ==================================================
+    // ENEMY STOMP AND SCORE REWARDS
+    // ==================================================
+
     if (stompCollision) {
 
         // Defeats the enemy
@@ -1122,6 +1400,10 @@ enemies.forEach(enemy => {
 
         // Makes the player bounce after stomping the enemy
         player.velocity.y = -12
+
+    // ==================================================
+    // PLAYER DEFEAT FROM ENEMY COLLISION
+    // ==================================================
 
     } else if (horizontalCollision && verticalCollision) {
 
@@ -1146,12 +1428,15 @@ enemies.forEach(enemy => {
     keys.left.pressed = false
     keys.right.pressed = false
 
-    // Restarts the game after the animation finishes
+    // Respawns the player after the defeat animation
     setTimeout(() => {
-        init()
-        gameOver = false
+        respawnPlayer()
     }, 2500)
 }})
+
+// ==================================================
+// REMOVE DEFEATED GOOMBAS
+// ==================================================
 
 // Removes squashed Goombas after approximately half a second
 enemies = enemies.filter(enemy => {
@@ -1162,23 +1447,43 @@ enemies = enemies.filter(enemy => {
     )
 })
 
+// ==================================================
+// PLATFORM COLLISION AND GROUNDED STATE
+// ==================================================
+
+// Resets the grounded state before checking collisions
+player.isGrounded = false
+
+// Calculates the player's foot collision area
+const feetLeft =
+    player.position.x + player.width / 2 - 12
+
+const feetRight =
+    player.position.x + player.width / 2 + 12
 
 // Checks for collisions with every platform
 platforms.forEach(platform => {
     if (
-        player.position.y + player.height <= platform.position.y &&
-        player.position.y + player.height + player.velocity.y >= platform.position.y &&
-        player.position.x + player.width >= platform.position.x &&
-        player.position.x <= platform.position.x + platform.width &&
+        previousPlayerBottom <= platform.position.y &&
+        player.position.y + player.height >= platform.position.y &&
+        feetRight > platform.position.x &&
+        feetLeft < platform.position.x + platform.width &&
         player.velocity.y >= 0
     ) {
         // Stops the player from falling
         player.velocity.y = 0
 
-                // Positions the player on top of the platform
+        // Positions the player on top of the platform
         player.position.y = platform.position.y - player.height
+
+        // Allows the player to jump again
+        player.isGrounded = true
     }
 })
+
+// ==================================================
+// COIN COLLISION AND COLLECTION
+// ==================================================
 
 // Loops through all collectible coins
 coins.forEach(coin => {
@@ -1211,12 +1516,30 @@ coins.forEach(coin => {
     }
 })
 
+// ==================================================
+// CHECKPOINT COLLISION AND ACTIVATION
+// ==================================================
+
+// Checks whether the player has reached a checkpoint
+checkCheckpointActivation()
+
+// Displays the checkpoint activation message
+drawCheckpointMessage()
+
+// ==================================================
+// CALCULATE AND DRAW FINISH FLAG
+// ==================================================
+
 // Calculates the finish position for the selected level
 const finishLineX =
     getCurrentLevel().finishDistance - scrollOffSet
 
 // Draws the finish flag
 drawFinishFlag()
+
+// ==================================================
+// LEVEL COMPLETION AND VICTORY STATE
+// ==================================================
 
 // Detects when the player reaches the finish flag
 if (player.position.x + player.width >= finishLineX && !gameOver && !gameWon) {
@@ -1242,6 +1565,10 @@ if (player.position.x + player.width >= finishLineX && !gameOver && !gameWon) {
     // Saves the current level as completed
     completeLevel(currentLevelId)
 
+// ==================================================
+// RETURN TO WORLD MAP AFTER VICTORY
+// ==================================================
+
 // Returns to the world map after the victory animation
 setTimeout(() => {
 
@@ -1260,19 +1587,34 @@ setTimeout(() => {
 }, 5000)
 }
 
+// ==================================================
+// DEATH PIT DETECTION AND CHECKPOINT RESPAWN
+// ==================================================
+
 // Checks if the player has fallen into a death pit
 if (player.position.y > canvas.height && !gameOver && !gameWon) {
+
     gameOver = true
 
-    // Plays the sound effect for falling into a death pit
+    // Stops horizontal movement
+    player.velocity.x = 0
+
+    // Clears the movement keys
+    keys.left.pressed = false
+    keys.right.pressed = false
+
+    // Plays the falling sound effect
     playSound(fallSound)
 
-    // Restarts the game after 2 seconds
+    // Respawns the player after 2 seconds
     setTimeout(() => {
-        init()
-        gameOver = false
+        respawnPlayer()
     }, 2000)
 }
+
+// ==================================================
+// DEATH PIT GAME OVER MESSAGE
+// ==================================================
 
 // Displays the standard game-over message when falling into a pit
 if (gameOver && !player.isDefeated) {
@@ -1282,6 +1624,10 @@ if (gameOver && !player.isDefeated) {
     c.fillText('Game Over!', canvas.width / 2, 70)
 }
 
+// ==================================================
+// SCORE DISPLAY
+// ==================================================
+
 // Sets the appearance of the score counter
 c.fillStyle = 'white'
 c.font = 'bold 28px Arial'
@@ -1289,6 +1635,10 @@ c.textAlign = 'left'
 
 // Displays the player's current score
 c.fillText('Score: ' + score, 20, 40)
+
+// ==================================================
+// LEVEL PROGRESS AND PROGRESS BAR
+// ==================================================
 
 // Calculates the player's progress through the level
 const progress = Math.min(
@@ -1322,6 +1672,10 @@ c.fillRect(
     15
 )
 
+// ==================================================
+// GAMEPLAY PAUSE BUTTON
+// ==================================================
+
 // Displays the pause button during active gameplay
 if (!gameOver && !gameWon && !gamePaused) {
     drawGameplayPauseButton()
@@ -1329,6 +1683,10 @@ if (!gameOver && !gameWon && !gamePaused) {
 
 } // Closes the animate function
 
+
+// ==================================================
+// LOAD GAME ASSETS BEFORE STARTING
+// ==================================================
 
 // Waits for all game assets to finish loading
 Promise.all([
@@ -1356,6 +1714,10 @@ Promise.all([
 ...victorySprites.map(image => image.decode())
 ]).then(() => {
 
+// ==================================================
+// MOUSE CLICK HANDLING
+// ==================================================
+
 // Handles mouse clicks based on the current screen
 canvas.addEventListener('click', event => {
 
@@ -1369,6 +1731,10 @@ canvas.addEventListener('click', event => {
         handlePauseMenuClick(event)
     }
 })
+
+// ==================================================
+// MOUSE MOVEMENT AND HOVER HANDLING
+// ==================================================
 
 // Handles mouse movement and button hover effects
 canvas.addEventListener('mousemove', event => {
@@ -1384,6 +1750,10 @@ canvas.addEventListener('mousemove', event => {
     }
 })
 
+    // ==================================================
+    // START MENU MUSIC AND ANIMATION LOOP
+    // ==================================================
+
     // Attempts to start the main menu music
     playMenuMusic()
 
@@ -1391,7 +1761,15 @@ canvas.addEventListener('mousemove', event => {
     animate()
 })
 
+// ==================================================
+// KEYBOARD INPUT (KEYDOWN)
+// ==================================================
+
 window.addEventListener('keydown', ({ code, repeat }) => {
+
+    // ==================================================
+    // PAUSE KEY CONTROLS
+    // ==================================================
 
     // Toggles the pause menu using ESC or P
     if (code === 'Escape' || code === 'KeyP') {
@@ -1403,6 +1781,10 @@ window.addEventListener('keydown', ({ code, repeat }) => {
         return
     }
 
+    // ==================================================
+    // GAMEPLAY INPUT RESTRICTIONS
+    // ==================================================
+
     // Prevents gameplay controls while paused or outside gameplay
     if (
         currentScreen !== 'playing' ||
@@ -1412,6 +1794,11 @@ window.addEventListener('keydown', ({ code, repeat }) => {
     ) return
 
     switch (code) {
+
+        // ==================================================
+        // MOVE LEFT (A KEY)
+        // ==================================================
+
         case 'KeyA':
             console.log('left')
             keys.left.pressed = true
@@ -1434,9 +1821,17 @@ window.addEventListener('keydown', ({ code, repeat }) => {
 
             break
 
+    // ==================================================
+    // DOWN KEY (S KEY)
+    // ==================================================
+
     case 'KeyS':
         console.log('down') // Displays "down" in the browser console
         break // Exits the current switch case
+
+    // ==================================================
+    // MOVE RIGHT (D KEY)
+    // ==================================================
 
     case 'KeyD':
         console.log('right')
@@ -1447,17 +1842,32 @@ window.addEventListener('keydown', ({ code, repeat }) => {
 
         break // Exits the current switch case
 
-    case 'KeyW':
-    console.log('up')
-    // Makes the player jump higher
-    player.velocity.y = -20
+// ==================================================
+// JUMP CONTROL (W KEY) - PREVENT UNLIMITED JUMPING
+// ==================================================
 
-    // Plays the player's jumping sound effect
-    playSound(jumpSound)
+case 'KeyW':
+
+    // Only allows jumping when standing on a platform
+    if (player.isGrounded && !repeat) {
+
+        // Launches the player upwards
+        player.velocity.y = -25
+
+        // Prevents another jump until the player lands
+        player.isGrounded = false
+
+        // Plays the player's jumping sound effect
+        playSound(jumpSound)
+    }
 
     break
     }
 })
+
+// ==================================================
+// KEYBOARD INPUT (KEYUP)
+// ==================================================
 
 // Handles keyboard releases
 window.addEventListener('keyup', ({ code }) => {
@@ -1467,6 +1877,11 @@ window.addEventListener('keyup', ({ code }) => {
     //console.log(keyCode)
 
 switch (code) {
+
+    // ==================================================
+    // STOP MOVING LEFT
+    // ==================================================
+
     case 'KeyA':
         console.log('left')
         keys.left.pressed = false // Stops the player from moving left
@@ -1475,9 +1890,17 @@ switch (code) {
         player.width = player.sprites.stand.width // Sets the player's displayed width to the standing width
         break
 
+    // ==================================================
+    // RELEASE DOWN KEY
+    // ==================================================
+
     case 'KeyS':
         console.log('down') // Detects when S is released
         break
+
+    // ==================================================
+    // STOP MOVING RIGHT
+    // ==================================================
 
     case 'KeyD':
         console.log('right')
@@ -1487,8 +1910,13 @@ switch (code) {
         player.width = player.sprites.stand.width
             break
 
+    // ==================================================
+    // RELEASE JUMP KEY
+    // ==================================================
+
     case 'KeyW':
         // Prevents another jump when W is released
         break
     }
 })
+

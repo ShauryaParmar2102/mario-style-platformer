@@ -1,8 +1,19 @@
+// ==================================================
+// LEVEL LOADING STATE
+// ==================================================
 
 // Prevents multiple level selections while assets are loading
 let levelLoading = false
 
+// ==================================================
+// WORLD MAP PLANET CONFIGURATIONS
+// ==================================================
+
 // Stores the planets displayed on the world map
+
+// ==================================================
+// LEVEL 1 - ALIEN PLANET
+// ==================================================
 const worldPlanets = [
     {
         id: 1,
@@ -13,6 +24,10 @@ const worldPlanets = [
         color: '#48a7bf',
         ready: true
     },
+
+// ==================================================
+// LEVEL 2 - DESERT PLANET
+// ==================================================
     {
         id: 2,
         name: 'Desert Planet',
@@ -22,6 +37,10 @@ const worldPlanets = [
         color: '#d79246',
         ready: true
     },
+
+// ==================================================
+// LEVEL 3 - FROZEN PLANET
+// ==================================================
     {
         id: 3,
         name: 'Frozen Planet',
@@ -29,8 +48,11 @@ const worldPlanets = [
         y: 290,
         radius: 62,
         color: '#a4d9f0',
-        ready: false
+        ready: true
     },
+// ==================================================
+// LEVEL 4 - VOLCANO PLANET
+// ==================================================
     {
         id: 4,
         name: 'Volcano Planet',
@@ -38,15 +60,23 @@ const worldPlanets = [
         y: 230,
         radius: 62,
         color: '#c64c37',
-        ready: false
+        ready: true
     }
 ]
+
+// ==================================================
+// CURRENT LEVEL AND PROGRESSION STATE
+// ==================================================
 
 // Tracks the currently selected level
 let currentLevelId = 1
 
 // Stores completed levels
 let completedLevels = []
+
+// ==================================================
+// LOAD SAVED LEVEL PROGRESSION
+// ==================================================
 
 // Loads saved level progression
 try {
@@ -62,6 +92,10 @@ try {
     completedLevels = []
 }
 
+// ==================================================
+// MAIN MENU BUTTON CONFIGURATION
+// ==================================================
+
 // Stores the Main Menu button
 const worldMapBackButton = {
     x: 30,
@@ -70,12 +104,31 @@ const worldMapBackButton = {
     height: 55
 }
 
+// ==================================================
+// RESET PROGRESS BUTTON CONFIGURATION
+// ==================================================
+
+const resetProgressButton = {
+    x: 270,
+    y: 490,
+    width: 250,
+    height: 55
+}
+
+// ==================================================
+// LEVEL UNLOCKING
+// ==================================================
+
 // Checks whether a level has been unlocked
 function isLevelUnlocked(levelId) {
 
     return levelId === 1 ||
         completedLevels.includes(levelId - 1)
 }
+
+// ==================================================
+// SAVE COMPLETED LEVEL AND PROGRESSION
+// ==================================================
 
 // Saves a completed level
 function completeLevel(levelId) {
@@ -96,12 +149,20 @@ function completeLevel(levelId) {
     }
 }
 
+// ==================================================
+// PLANET FLOATING ANIMATION
+// ==================================================
+
 // Calculates the animated vertical position
 function getPlanetY(planet) {
 
     return planet.y +
         Math.sin(menuFrame * 0.025 + planet.id) * 8
 }
+
+// ==================================================
+// PLANET HOVER DETECTION
+// ==================================================
 
 // Checks whether the mouse is over a planet
 function isPlanetHovered(planet) {
@@ -111,6 +172,10 @@ function isPlanetHovered(planet) {
 
     return Math.hypot(distanceX, distanceY) <= planet.radius
 }
+
+// ==================================================
+// DRAW INDIVIDUAL PLANETS
+// ==================================================
 
 // Draws an individual planet
 function drawWorldPlanet(planet) {
@@ -278,6 +343,10 @@ function drawWorldPlanet(planet) {
     c.restore()
 }
 
+// ==================================================
+// DRAW PLANET CONNECTION PATHS
+// ==================================================
+
 // Draws paths connecting the planets
 function drawPlanetPaths() {
 
@@ -301,6 +370,10 @@ function drawPlanetPaths() {
     c.stroke()
     c.restore()
 }
+
+// ==================================================
+// DRAW COMPLETE WORLD MAP
+// ==================================================
 
 // Draws the complete world map
 function drawWorldMap() {
@@ -349,6 +422,15 @@ function drawWorldMap() {
         'Main Menu'
     )
 
+    // ==================================================
+    // DRAW RESET PROGRESS BUTTON
+    // ==================================================
+
+    drawMenuButton(
+        resetProgressButton,
+        'Reset Progress'
+    )
+
     // Displays the player's progression
     c.fillStyle = '#92ceff'
     c.font = 'bold 20px Arial'
@@ -380,6 +462,10 @@ function drawWorldMap() {
     c.restore()
 }
 
+// ==================================================
+// WORLD MAP MOUSE MOVEMENT
+// ==================================================
+
 // Handles mouse movement on the world map
 function handleWorldMapMouseMove(event) {
 
@@ -408,12 +494,27 @@ function handleWorldMapMouseMove(event) {
         menuMouseY
     )
 
+    // ==================================================
+    // RESET PROGRESS BUTTON HOVER
+    // ==================================================
+
+    const resetHovered = isButtonClicked(
+        resetProgressButton,
+        menuMouseX,
+        menuMouseY
+    )
+
+
     // Updates the mouse cursor
     canvas.style.cursor =
         planetHovered || backHovered
             ? 'pointer'
             : 'default'
 }
+
+// ==================================================
+// WORLD MAP CLICK HANDLING AND LEVEL LOADING
+// ==================================================
 
 // Handles clicks on the world map
 async function handleWorldMapClick(event) {
@@ -423,6 +524,10 @@ async function handleWorldMapClick(event) {
 
     // Updates the mouse coordinates
     updateMenuMousePosition(event)
+
+// ==================================================
+// RETURN TO MAIN MENU
+// ==================================================
 
     // Returns to the main menu
     if (
@@ -435,6 +540,21 @@ async function handleWorldMapClick(event) {
         currentScreen = 'menu'
         canvas.style.cursor = 'default'
         playMenuMusic()
+        return
+    }
+
+    // ==================================================
+    // RESET PROGRESS BUTTON CLICK
+    // ==================================================
+
+    if (
+        isButtonClicked(
+            resetProgressButton,
+            menuMouseX,
+            menuMouseY
+        )
+    ) {
+        resetProgress()
         return
     }
 
@@ -471,10 +591,18 @@ async function handleWorldMapClick(event) {
         platform: platform
     }
 
+    // ==================================================
+    // SELECT CURRENT LEVEL
+    // ==================================================
+
     // Stores the selected level
     currentLevelId = selectedPlanet.id
 
     try {
+
+    // ==================================================
+    // LOAD LEVEL ASSETS (LEVEL DESIGN)
+    // ==================================================
 
         // Loads the selected planet's images
         const assets = await loadLevelAssets()
@@ -483,6 +611,10 @@ async function handleWorldMapClick(event) {
         background = assets.background
         hills = assets.hills
         platform = assets.platform
+
+    // ==================================================
+    // STOP MENU MUSIC AND RESET GAME
+    // ==================================================
 
         // Stops the main menu music
         stopMenuMusic()
@@ -495,6 +627,10 @@ async function handleWorldMapClick(event) {
         keys.left.pressed = false
         keys.right.pressed = false
 
+    // ==================================================
+    // START SELECTED LEVEL
+    // ==================================================
+
         // Initialises the selected level
         init()
 
@@ -503,6 +639,10 @@ async function handleWorldMapClick(event) {
 
         // Plays the selected planet's soundtrack
         playLevelMusic()
+
+    // ==================================================
+    // LEVEL LOADING ERROR HANDLING
+    // ==================================================
 
     } catch (error) {
 
@@ -524,6 +664,10 @@ async function handleWorldMapClick(event) {
         // Displays asset loading errors
         console.error('Failed to load level:', error)
 
+    // ==================================================
+    // FINISH LEVEL LOADING
+    // ==================================================
+
     } finally {
 
         // Allows the player to select another level
@@ -533,3 +677,38 @@ async function handleWorldMapClick(event) {
         canvas.style.cursor = 'default'
     }
 }
+
+// ==================================================
+// RESET LEVEL PROGRESSION
+// ==================================================
+
+function resetProgress() {
+
+    // Asks the player to confirm the reset
+    if (!confirm('Are you sure you want to reset all progress?')) {
+        return
+    }
+
+    // Clears saved progression from the browser
+    localStorage.removeItem('completedLevels')
+
+    // Clears all completed levels
+    completedLevels = []
+
+    // Resets the selected level
+    currentLevelId = 1
+}
+
+// ==================================================
+// REFERENCE NOTES - ASYNC AND AWAIT
+// ==================================================
+
+// async - Allows a function to use await and returns a Promise.
+
+// await - Waits for an asynchronous operation to finish
+// before continuing inside the function.
+
+// In this game, async and await ensure that the selected
+// planet's images finish loading before gameplay begins.
+
+// Await pauses the function, not the entire game.

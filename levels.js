@@ -1,12 +1,19 @@
 
 // Stores the configurations for all four levels
+// ==================================================
+
 const levelConfigurations = {
 
-    // Level 1 - Alien Planet (existing level)
+    // ==================================================
+    // LEVEL 1 - ALIEN PLANET
+    // Difficulty: Easy
+    // ==================================================
+
     1: {
         name: 'Alien Planet',
         difficulty: 'Easy',
         finishDistance: 15000,
+        checkpointDistances: [4000, 8000, 12000, 16000],
         groundGap: 100,
         enemySpeed: 2,
         music: './sounds/alienPlanet.mp3',
@@ -17,11 +24,17 @@ const levelConfigurations = {
         }
     },
 
-    // Level 2 - Desert Planet
+    
+    // ==================================================
+    // LEVEL 2 - DESERT PLANET
+    // Difficulty: Medium
+    // ==================================================
+
     2: {
         name: 'Desert Planet',
         difficulty: 'Medium',
         finishDistance: 18000,
+        checkpointDistances: [4000, 8000, 12000, 16000],
         groundGap: 120,
         enemySpeed: 2.5,
         music: './sounds/desertPlanet.mp3',
@@ -32,11 +45,16 @@ const levelConfigurations = {
         }
     },
 
-    // Level 3 - Frozen Planet
+    // ==================================================
+    // LEVEL 3 - FROZEN PLANET
+    // Difficulty: Hard
+    // ==================================================
+
     3: {
         name: 'Frozen Planet',
         difficulty: 'Hard',
         finishDistance: 20000,
+        checkpointDistances: [4000, 8000, 12000, 16000],
         groundGap: 140,
         enemySpeed: 3,
         music: './sounds/frozenPlanet.mp3',
@@ -47,11 +65,16 @@ const levelConfigurations = {
         }
     },
 
-    // Level 4 - Volcano Planet
+    // ==================================================
+    // LEVEL 4 - VOLCANO PLANET
+    // Difficulty: Very Hard
+    // ==================================================
+
     4: {
         name: 'Volcano Planet',
         difficulty: 'Very Hard',
         finishDistance: 25000,
+        checkpointDistances: [4000, 8000, 12000, 16000],
         groundGap: 160,
         enemySpeed: 3.5,
         music: './sounds/volcanoPlanet.mp3',
@@ -63,13 +86,25 @@ const levelConfigurations = {
     }
 }
 
+// ==================================================
+// LEVEL MUSIC STATE
+// ==================================================
+
 // Stores the current level's background music
 let levelMusic = null
+
+// ==================================================
+// CURRENT LEVEL CONFIGURATION
+// ==================================================
 
 // Returns the selected level's configuration
 function getCurrentLevel() {
     return levelConfigurations[currentLevelId]
 }
+
+// ==================================================
+// PLAY LEVEL MUSIC
+// ==================================================
 
 // Loads and plays the current level's soundtrack
 function playLevelMusic() {
@@ -98,6 +133,10 @@ function playLevelMusic() {
     })
 }
 
+// ==================================================
+// STOP LEVEL MUSIC
+// ==================================================
+
 // Stops the current level's soundtrack
 function stopLevelMusic() {
 
@@ -115,7 +154,11 @@ function stopLevelMusic() {
     }
 }
 
-// Loads the images for the selected level
+// ==================================================
+// LEVEL ASSET LOADING (LEVEL DESIGN)
+// ==================================================
+
+// Loads the asset's for the selected level
 async function loadLevelAssets() {
 
     // Gets the selected level configuration
@@ -126,12 +169,12 @@ async function loadLevelAssets() {
     const levelHills = new Image()
     const levelPlatform = new Image()
 
-    // Assigns the image paths
+    // Assigns the image paths (level design)
     levelBackground.src = level.assets.background
     levelHills.src = level.assets.hills
     levelPlatform.src = level.assets.platform
 
-    // Waits for all images to finish loading
+    // Waits for all images to finish loading and decoding
     await Promise.all([
         levelBackground.decode(),
         levelHills.decode(),
@@ -145,3 +188,17 @@ async function loadLevelAssets() {
         platform: levelPlatform
     }
 }
+
+// ==================================================
+// REFERENCE NOTES - ASYNC AND AWAIT
+// ==================================================
+
+// async - Allows a function to use await and returns a Promise.
+
+// await - Waits for an asynchronous operation to finish
+// before continuing inside the function.
+
+// In this game, async and await ensure that the selected
+// planet's images finish loading before gameplay begins.
+
+// Await pauses the function, not the entire game.
