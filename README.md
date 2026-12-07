@@ -269,6 +269,7 @@ Planet Quest is a completed playable project. Potential future updates include:
 - 🏅 High-score leaderboard
 - 🎭 Character selection
 - 🎮 Controller support
+- 🆕 New Game Option
 
 ## 👨‍💻 Author
 
