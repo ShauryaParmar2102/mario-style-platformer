@@ -207,9 +207,30 @@ javascript-platformer/
 - Debugging and problem-solving
 - Git and GitHub version control
 
-## 📸 Gameplay Screenshot
+## 📸 Gameplay Screenshots
 
-\<img width="1278" height="718" alt="Planet Quest gameplay" src="[https://github.com/user-attachments/assets/fd8d4359-ca15-46f9-88d5-126c4e435428](https://github.com/user-attachments/assets/fd8d4359-ca15-46f9-88d5-126c4e435428)" />
+### 🏠 Main Menu
+<img width="1280" height="723" alt="Main Menu" src="https://github.com/user-attachments/assets/230f8b95-27f9-4e22-a2cc-f84bc6b620bc" />
+
+### 📖 Instructions
+<img width="1297" height="737" alt="Instructions" src="https://github.com/user-attachments/assets/f2ab1b92-b42f-4e00-914b-17600cc23d23" />
+
+### 🗺️ World Map
+<img width="1282" height="722" alt="World Map" src="https://github.com/user-attachments/assets/4654f2c5-dcaf-4955-aeb4-6b55674ac932" />
+
+### 👽 Alien Planet
+<img width="1285" height="722" alt="Alien Planet" src="https://github.com/user-attachments/assets/1fbedade-9b2b-4817-ba9a-c0a07e85f5f3" />
+
+### 🏜️ Desert Planet
+<img width="1282" height="721" alt="Desert Planet" src="https://github.com/user-attachments/assets/330cbed3-8fcd-423f-8b37-82b186bd699b" />
+
+### ❄️ Frozen Planet
+<img width="1280" height="726" alt="Frozen Planet" src="https://github.com/user-attachments/assets/2220491d-f0ef-43d8-a391-dd16f422b185" />
+
+### 🌋 Volcano Planet
+<img width="1282" height="722" alt="Volcano Planet" src="https://github.com/user-attachments/assets/9d98717a-105c-49c6-89bb-772a725c4f15" />
+
+
 
 ## 📋 Version History
 
