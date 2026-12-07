@@ -989,6 +989,16 @@ function animate() {
     }
 
     // ==================================================
+    // END CREDITS SCREEN
+    // ==================================================
+
+    // Displays the credits after completing the game
+    if (currentScreen === 'credits') {
+        drawCredits()
+        return
+    }
+
+    // ==================================================
     // CLEAR CANVAS AND DRAW LEVEL BACKGROUND
     // ==================================================
 
@@ -1578,11 +1588,15 @@ setTimeout(() => {
     // Resets the victory state
     gameWon = false
 
-    // Switches to the world map
-    currentScreen = 'map'
+    // Displays the credits after completing the final planet
+    if (currentLevelId === 4) {
+        startCredits()
+    } else {
+        currentScreen = 'map'
 
-    // Restarts the menu music
-    playMenuMusic()
+        // Restarts the menu music
+        playMenuMusic()
+    }
 
 }, 5000)
 }
@@ -1721,6 +1735,12 @@ Promise.all([
 // Handles mouse clicks based on the current screen
 canvas.addEventListener('click', event => {
 
+    // Handles clicks on the credits screen
+    if (currentScreen === 'credits') {
+        handleCreditsClick(event)
+        return
+    }
+
     if (currentScreen === 'menu') {
         handleMainMenuClick(event)
 
@@ -1739,6 +1759,12 @@ canvas.addEventListener('click', event => {
 // Handles mouse movement and button hover effects
 canvas.addEventListener('mousemove', event => {
 
+    // Handles hover effects on the credits screen
+    if (currentScreen === 'credits') {
+        handleCreditsMouseMove(event)
+        return
+    }
+
     if (currentScreen === 'menu') {
         handleMainMenuMouseMove(event)
 
@@ -1750,15 +1776,28 @@ canvas.addEventListener('mousemove', event => {
     }
 })
 
-    // ==================================================
-    // START MENU MUSIC AND ANIMATION LOOP
-    // ==================================================
+// ==================================================
+// START MENU MUSIC AND ANIMATION LOOP
+// ==================================================
 
-    // Attempts to start the main menu music
-    playMenuMusic()
+// Attempts to start the main menu music
+playMenuMusic()
 
-    // Starts the animation loop
-    animate()
+// Starts the animation loop
+animate()
+
+// ==================================================
+// TEMPORARY CREDITS TESTING
+// ==================================================
+
+// Opens the credits screen when pressing C
+// window.addEventListener('keydown', event => {
+
+//     if (event.code === 'KeyC' && !event.repeat) {
+//         startCredits()
+//     }
+// })
+
 })
 
 // ==================================================
