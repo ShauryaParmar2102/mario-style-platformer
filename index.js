@@ -414,14 +414,14 @@ class Enemy {
 
         // Sets the Goomba's dimensions
         if (type === 'goomba') {
-            this.width = 70
-            this.height = 62
+            this.width = 90
+            this.height = 80
         }
 
         // Sets the Koopa's dimensions
         else if (type === 'koopa') {
-            this.width = 75
-            this.height = 85
+            this.width = 90
+            this.height = 120
         }
 
         // Sets the enemy's starting position
